@@ -20,9 +20,10 @@ RUN uv pip install -p /app/moshi/.venv --prerelease=allow -i https://download.py
 RUN uv sync
 ENV TORCH_USE_CUDA_DSA=1
 
-RUN mkdir -p /app/ssl
+# Copy entrypoint script
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 8998
 
-ENTRYPOINT []
-CMD ["/app/moshi/.venv/bin/python", "-m", "moshi.server", "--ssl", "/app/ssl"]
+ENTRYPOINT ["/app/entrypoint.sh"]

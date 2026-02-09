@@ -2,20 +2,20 @@ FROM node:20
 
 WORKDIR /app
 
-COPY . /app
+RUN npm install -g pnpm
 
-RUN npm install
+# Copy only package files
+COPY package.json pnpm-lock.yaml ./
 
-RUN npm run build
+RUN pnpm install
 
 # Install OpenSSL
 RUN apt-get update && apt-get install -y openssl
 
-# Generate self-signed SSL certificate
-RUN openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-    -keyout /app/key.pem -out /app/cert.pem \
-    -subj "/C=US/ST=State/L=City/O=Organization/CN=localhost"
+# Copy entrypoint script
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 5173
 
-CMD ["npm", "run", "dev"]
+ENTRYPOINT ["/app/entrypoint.sh"]

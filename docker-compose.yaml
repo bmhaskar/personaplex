@@ -20,3 +20,22 @@ services:
               capabilities: [ gpu ]
     volumes:
       - ./.cache:/root/.cache
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      - personaplex
+    environment:
+      - NODE_ENV=development
+      - VITE_QUEUE_API_URL=http://personaplex:8998
+      - VITE_QUEUE_API_PATH=/api
+    volumes:
+      - ./client:/app
+      - node_modules:/app/node_modules
+
+volumes:
+  node_modules:

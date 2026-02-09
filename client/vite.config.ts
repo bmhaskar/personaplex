@@ -7,15 +7,13 @@ export default defineConfig(({mode}) => {
     "/api": {
       target: env.VITE_QUEUE_API_URL,
       changeOrigin: true,
+      secure: false,
+      ws: true,
     },
   } : {};
   return {
     server: {
       host: "0.0.0.0",
-      https: {
-        cert: "./cert.pem",
-        key: "./key.pem",
-      },
       proxy:{
         ...proxyConf,
       }

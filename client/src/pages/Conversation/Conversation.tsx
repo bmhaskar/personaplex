@@ -13,6 +13,7 @@ import { ModelParamsValues, useModelParams } from "./hooks/useModelParams";
 import fixWebmDuration from "webm-duration-fix";
 import { getMimeType, getExtension } from "./getMimeType";
 import { type ThemeType } from "./hooks/useSystemTheme";
+import { env } from "../../env";
 
 type ConversationProps = {
   workerAddr: string;
@@ -36,6 +37,7 @@ const buildURL = ({
   email,
   textSeed,
   audioSeed,
+  backendUrl,
 }: {
   workerAddr: string;
   params: ModelParamsValues;
@@ -43,16 +45,21 @@ const buildURL = ({
   email?: string;
   textSeed: number;
   audioSeed: number;
+  backendUrl: string;
 }) => {
-  const newWorkerAddr = useMemo(() => {
-    if (workerAddr == "same" || workerAddr == "") {
-      const newWorkerAddr = window.location.hostname + ":" + window.location.port;
-      console.log("Overriding workerAddr to", newWorkerAddr);
-      return newWorkerAddr;
-    }
-    return workerAddr;
-  }, [workerAddr]);
-  const wsProtocol = (window.location.protocol === 'https:') ? 'wss' : 'ws';
+  let newWorkerAddr: string;
+  let wsProtocol: string;
+  
+  if (workerAddr == "same" || workerAddr == "") {
+    // Use the dev server host so the browser connects to Vite and Vite proxies the websocket
+    newWorkerAddr = window.location.host;
+    wsProtocol = (window.location.protocol === 'https:') ? 'wss' : 'ws';
+    console.log("Using dev server host for websocket:", newWorkerAddr, "protocol:", wsProtocol);
+  } else {
+    newWorkerAddr = workerAddr;
+    wsProtocol = (window.location.protocol === 'https:') ? 'wss' : 'ws';
+  }
+  
   const url = new URL(`${wsProtocol}://${newWorkerAddr}/api/chat`);
   if(workerAuthId) {
     url.searchParams.append("worker_auth_id", workerAuthId);
@@ -120,6 +127,7 @@ export const Conversation:FC<ConversationProps> = ({
     email: email,
     textSeed: textSeed,
     audioSeed: audioSeed,
+    backendUrl: env.VITE_QUEUE_API_URL,
   });
 
   const onDisconnect = useCallback(() => {
