@@ -177,6 +177,7 @@ pkg
 log.*
 laurent/cuda-test/check
 client/node_modules
+client/pnpm-lock.yaml
 timings.json
 mlx-trace.json
 
